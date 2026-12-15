@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="TunnelShare desktop prototype for passphrase-protected Cloudflare TCP connections." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <title>TunnelShare</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="#home" aria-label="TunnelShare home"><span class="brand-icon">T</span><span>Tunnel<span class="brand-light">Share</span></span></a>
+        <div class="side-caption">SECURE CONNECTIONS</div>
+        <nav class="nav-list" aria-label="Tunnel actions">
+          <button class="nav-item active" data-tab="host"><span class="nav-symbol">↗</span><span>Share a service</span></button>
+          <button class="nav-item" data-tab="join"><span class="nav-symbol">↙</span><span>Join a service</span></button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <div class="security-note"><span class="secure-dot"></span><span>Passphrase-protected<br />connection codes</span></div>
+        <div class="version-label">LOCAL DESKTOP PROTOTYPE</div>
+      </aside>
+
+      <main class="main-content" id="home">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="page-label">Share a service</strong></div>
+          <div class="local-badge"><span></span> LOCAL SESSION</div>
+        </header>
+
+        <section class="intro">
+          <div class="eyebrow"><span class="eyebrow-line"></span> PRIVATE BY DESIGN</div>
+          <h1 id="headline">Share a local<br /><span>service securely.</span></h1>
+          <p id="subhead">Create a protected connection code for a TCP service running on your machine.</p>
+        </section>
+
+        <section class="panel host-panel" data-panel="host">
+          <div class="panel-heading"><div><span class="step-label">01 / HOST</span><h2>Configure your service</h2></div><div class="panel-icon">↗</div></div>
+          <form id="host-form" autocomplete="off">
+            <label for="host-name">Cloudflare TCP hostname</label>
+            <div class="input-wrap hostname-wrap"><span class="input-prefix">⌁</span><input id="host-name" name="hostname" placeholder="tcp.example.com" autocomplete="off" spellcheck="false" required /></div>
+            <p class="field-hint">Use a hostname configured for Cloudflare Tunnel and Access.</p>
+            <div class="field-row">
+              <div class="field"><label for="host-port">Local service port</label><input id="host-port" name="port" type="number" min="1" max="65535" value="25565" required /><span class="field-hint">The service must already be running.</span></div>
+              <div class="field"><label for="host-passphrase">Share passphrase</label><input id="host-passphrase" name="passphrase" type="password" minlength="12" maxlength="256" placeholder="12+ characters" autocomplete="new-password" required /><span class="field-hint">Give this to your peer separately.</span></div>
+            </div>
+            <div class="form-foot"><span class="form-note"><span class="tiny-lock">◈</span> The passphrase is never saved.</span><button class="primary-button" type="submit">Start tunnel <span>→</span></button></div>
+          </form>
+          <div class="result-card hidden" id="host-result" aria-live="polite">
+            <div class="result-top"><div><span class="step-label">CONNECTION CODE</span><h3>Ready to share</h3></div><span class="result-indicator" id="host-indicator"></span></div>
+            <p class="result-help">Send this code and the passphrase through separate channels.</p>
+            <div class="code-box"><code id="share-code"></code><button type="button" id="copy-code" class="copy-button">Copy code</button></div>
+            <div class="result-actions"><button type="button" class="text-button stop-button" data-stop="host">Stop tunnel</button><span class="small-status" id="host-status">Starting cloudflared…</span></div>
+          </div>
+        </section>
+
+        <section class="panel join-panel hidden" data-panel="join">
+          <div class="panel-heading"><div><span class="step-label">01 / JOIN</span><h2>Enter a connection code</h2></div><div class="panel-icon join-icon">↙</div></div>
+          <form id="join-form" autocomplete="off">
+            <label for="join-code">Connection code</label>
+            <textarea id="join-code" name="code" rows="3" placeholder="Paste a TS1 connection code" spellcheck="false" required></textarea>
+            <div class="field-row">
+              <div class="field"><label for="join-passphrase">Passphrase</label><input id="join-passphrase" name="passphrase" type="password" minlength="12" maxlength="256" placeholder="Ask the host for it" autocomplete="new-password" required /></div>
+              <div class="field"><label for="join-port">Local listen port</label><input id="join-port" name="port" type="number" min="1" max="65535" value="25566" required /><span class="field-hint">Connect your app to 127.0.0.1.</span></div>
+            </div>
+            <div class="form-foot"><span class="form-note"><span class="tiny-lock">◈</span> Hostname stays in the main process.</span><button class="primary-button" type="submit">Connect <span>→</span></button></div>
+          </form>
+          <div class="result-card hidden" id="join-result" aria-live="polite">
+            <div class="result-top"><div><span class="step-label">TUNNEL STATUS</span><h3>Connection started</h3></div><span class="result-indicator" id="join-indicator"></span></div>
+            <p class="result-help">Your local application can connect to <code>127.0.0.1:<span id="local-port-display"></span></code>.</p>
+            <div class="result-actions"><button type="button" class="text-button stop-button" data-stop="join">Disconnect</button><span class="small-status" id="join-status">Starting cloudflared…</span></div>
+          </div>
+        </section>
+
+        <div class="feedback hidden" id="feedback" role="status" aria-live="polite"></div>
+
+        <footer class="page-footer"><span>Use only for services you own or have permission to share.</span><span>Connection code v1</span></footer>
+      </main>
+    </div>
+  </body>
+</html>

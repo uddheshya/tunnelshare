@@ -1,0 +1,17 @@
+{
+  "name": "tunnelshare-reconstruction",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-assisted reconstruction of a TunnelShare security-report concept",
+  "main": "electron/main.cjs",
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "check": "node --check electron/main.cjs && node --check electron/preload.cjs && node --check src/security.cjs && node --check src/validation.cjs && node --check src/tunnel-controller.cjs && node --check renderer/app.js"
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  }
+}
