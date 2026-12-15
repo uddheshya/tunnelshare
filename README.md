@@ -2,7 +2,7 @@
 
 # TunnelShare
 
-### Passphrase-protected connection codes for Cloudflare TCP tunnels.
+### Share a Minecraft Java server over Cloudflare Access TCP.
 
 ![CI](https://github.com/uddheshya/tunnelshare/actions/workflows/ci.yml/badge.svg)
 ![Electron](https://img.shields.io/badge/Electron-45.7-47848f?logo=electron&logoColor=white)
@@ -10,9 +10,11 @@
 
 </div>
 
-> **Project status:** AI-assisted reimplementation from a supplied TunnelShare security report. The original source code was not available. This repo is a prototype, not a verified release of the original academic project.
+> **Project status:** AI-assisted prototype based on the supplied TunnelShare report and concept deck. The original source code was not available, so this is a reimplementation rather than a verified release of the academic project.
 
-TunnelShare is a small Electron desktop prototype for starting a Cloudflare TCP tunnel and sharing its hostname as an encrypted code. The receiver enters the code and a passphrase shared separately; the app decrypts the hostname in Electron's main process and launches `cloudflared access tcp` without returning the hostname to renderer JavaScript.
+TunnelShare explores the “play together without router port forwarding” idea from the concept deck. This Electron prototype starts a Cloudflare TCP tunnel for a service that is already configured in Cloudflare Access, then shares the hostname in an encrypted connection code. A friend opens that code with a separately shared passphrase; the app decrypts the hostname in Electron's main process and starts `cloudflared access tcp` without returning the hostname to renderer JavaScript.
+
+For Minecraft Java Edition, the default dedicated-server port is `25565`. The prototype does not discover the temporary port created by Minecraft's **Open to LAN** feature; use a server bound to the port entered below. The joining player points Minecraft to the local listen address shown by the app.
 
 ## What works in this prototype
 
@@ -22,6 +24,18 @@ TunnelShare is a small Electron desktop prototype for starting a Cloudflare TCP 
 - The passphrase is not written to disk or logged. Send it to the peer through a separate channel.
 - Electron uses context isolation, a sandboxed renderer, a narrow preload bridge, validated IPC inputs, and child processes with `shell: false`.
 - Tests cover encryption round trips, wrong passphrases, tampering, input validation, exact tunnel arguments, and session stopping.
+
+## Concept deck and implementation scope
+
+The supplied presentation describes an anonymous, one-click Minecraft sharing experience. This repository implements a smaller desktop proof of concept; the table below marks where the two differ.
+
+| Concept-deck idea | Prototype status |
+| --- | --- |
+| Host and join a TCP game service through Cloudflare | Host and join commands are wired to `cloudflared`, when the domain, TCP hostname, and Access policy are already configured. |
+| Avoid exposing a home IP directly to game peers or opening router ports | The host connection is outbound through Cloudflare Tunnel. This is not an anonymity guarantee: Cloudflare and the identity provider still participate, and Access requires users to authenticate under the configured policy. |
+| AES-256-GCM packet encryption | **Not implemented.** AES-256-GCM protects only the hostname stored in the share code. The app does not add end-to-end encryption to Minecraft or other service traffic. |
+| Six-digit PINs, Firebase accounts, profiles, and connection notifications | **Not implemented.** Share codes are encrypted payloads, not short PINs; there is no Firebase backend or identity/profile UI. |
+| Low-ping gaming | **Not measured or guaranteed.** Latency depends on the players' networks, Cloudflare routing, and the Access TCP/WebSocket path. |
 
 ## Important Cloudflare setup
 
@@ -51,10 +65,12 @@ flowchart LR
   Peer -->|code + passphrase| Main
   Main -->|decrypt hostname; do not return it to renderer| Access[cloudflared access tcp]
   Main -->|fixed args; shell disabled| Tunnel[cloudflared tunnel]
-  Tunnel -->|outbound encrypted tunnel| Edge[Cloudflare edge]
+  Tunnel -->|outbound Cloudflare Tunnel transport| Edge[Cloudflare edge]
   Access -->|local TCP listener| App[Peer's local application]
   Edge -->|configured TCP hostname| HostService[Host's local TCP service]
 ```
+
+The connection-code encryption is separate from the network transport. Cloudflare Tunnel encrypts traffic between `cloudflared` and Cloudflare; this app does not encrypt game packets end to end.
 
 ## Security boundaries and known limits
 

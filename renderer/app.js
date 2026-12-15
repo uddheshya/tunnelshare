@@ -35,11 +35,11 @@ function setTab(tab) {
   const joining = tab === "join";
   tabs.forEach((item) => item.classList.toggle("active", item.dataset.tab === tab));
   panels.forEach((panel) => panel.classList.toggle("hidden", panel.dataset.panel !== tab));
-  pageLabel.textContent = joining ? "Join a service" : "Share a service";
-  headline.innerHTML = joining ? "Connect to a\n<span>shared service.</span>" : "Share a local<br /><span>service securely.</span>";
+  pageLabel.textContent = joining ? "Join a game" : "Host a game";
+  headline.innerHTML = joining ? "Connect to a\n<span>shared game.</span>" : "Share a local<br /><span>game server.</span>";
   subhead.textContent = joining
-    ? "Use a connection code and its separate passphrase to open a local TCP connection."
-    : "Create a protected connection code for a TCP service running on your machine.";
+    ? "Open the host's code and passphrase, then point Minecraft to your local listener."
+    : "Create a passphrase-protected code for a TCP service already configured in Cloudflare Access.";
   clearFeedback();
 }
 
